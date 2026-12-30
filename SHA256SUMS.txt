@@ -1,2 +1,2 @@
-f23d30d315a3dcebc2babee1d716284618c65e431f24d5574920074b6aafddbb Waveroost_0.1.0_x64_en-US.msi
-d2e727bb8b22e6022411793ffc6beff9d572a471a00f2a0eacbd7c471cbcfc59 Waveroost_0.1.0_x64-setup.exe
+931d0c91dc831168a8a51b4733e4de877bad62876d5ba4bcfd6f2995af733861 *Waveroost_0.1.0_x64_en-US.msi
+f516824c9bda60734a92bba620478a7f542a037524f4ff55b6a07d46117bdf27 *Waveroost_0.1.0_x64-setup.exe

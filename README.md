@@ -7,7 +7,7 @@ find free music online, and watch your own videos — all on your computer.
 
 | | |
 | --- | --- |
-| ![Library](docs/screenshots/library.png) | ![Mini player](docs/screenshots/mini-playing.png) |
+| ![Library](docs/screenshots/library.png) | ![Now playing bar](docs/screenshots/mini-playing.png) |
 | ![Demo](docs/screenshots/demo.gif) | |
 
 (The images above are real screenshots taken from the app with synthetic
