@@ -1,0 +1,46 @@
+[package]
+name = "waveroost"
+version = "0.1.0"
+edition = "2021"
+description = "An original, open-source, local-first desktop music player (temporary codename Waveroost)."
+# Dual Apache/MIT: the Rust-ecosystem standard, so the supply-chain
+# license gate runs clean without an exception.
+license = "Apache-2.0 OR MIT"
+
+[lib]
+name = "waveroost_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# Production builds enable this so tauri embeds `frontendDist` assets
+# instead of loading `build.devUrl` (localhost) — the standalone-app gate
+# (tauri build.rs: dev = !custom_protocol). Without it, a locally built exe
+# shows ERR_CONNECTION_REFUSED with no dev server running.
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# tray-icon: P1.2 close-to-tray with Play/Pause + Next + Quit (owner
+# approved feature). image-png: decode the bundled tray icon.
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+# Official URL opener for link_open_external: replaces the raw
+# explorer/open/xdg-open spawn (a URL handed to explorer.exe is treated
+# as a path and falls back to the Documents folder).
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "=0.13.5", default-features = false, features = ["blocking", "native-tls-no-alpn"] }
+sha1 = "=0.10.6"
+
+# Local workspace crates.
+op-db = { path = "../crates/db" }
+op-library = { path = "../crates/library" }
+op-media = { path = "../crates/media" }
+# The shell owns the queue state (spec v1.1) and drives playback through
+# its selectors — workspace-internal edge, no new external crate.
+op-player-core = { path = "../crates/player-core" }
+# Direct dep (not transitive) because the shell names rusqlite::params!.
+rusqlite = "0.41"

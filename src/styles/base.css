@@ -1,0 +1,1602 @@
+/*
+ * Waveroost design tokens — Tier 2 (semantic) + base styles.
+ *
+ * Neubrutalism restyle. Visual only — layout,
+ * content, behavior and keyboard order are unchanged. The look: bold 3-4px
+ * black borders, flat fills (no gradients), sharp corners, hard offset
+ * black shadows (zero blur) and press-down hover/active states implemented
+ * as TRANSITIONS so the prefers-reduced-motion kill rule disables them.
+ *
+ * Video guard: the player box (.video-frame-host) and the dock container
+ * receive NO transform, filter, overlay or animation — their border/shadow
+ * decoration draws OUTSIDE the box (outline + zero-blur box-shadow) so the
+ * dock inner size stays >= 200x200. Pinned by a11yLayout.test.ts.
+ *
+ * Themes: neubrutalism is a single look; the dark block re-resolves the
+ * same semantic names to the same palette (both themes are computed AA in
+ * the a11y tests).
+ */
+
+/* Space Grotesk — self-hosted OFL (see src/styles/fonts/LICENSE.txt).
+   No network origins: the files are bundled assets served same-origin
+   (CSP font-src 'self' already covers them). */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/space-grotesk-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/space-grotesk-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-canvas: var(--op-paper);
+  --bg-surface: #ffffff;
+  --bg-surface-raised: #ffffff;
+  --bg-surface-selected: var(--op-yellow);
+
+  --border-subtle: var(--op-black);
+  --border-interactive: var(--op-black);
+  --border-focus: var(--op-black);
+
+  --fg-default: var(--op-black);
+  --fg-muted: var(--op-ink-muted);
+  --fg-on-accent: #ffffff;
+
+  /* Primary action: black fill, blue hard shadow (owner spec). */
+  --accent-solid: var(--op-black);
+  --accent-solid-hover: #262626;
+  --accent-text: var(--op-black);
+  --accent-muted-bg: var(--op-yellow);
+
+  /* Status text stays black (AA on every surface); the SOLID fills carry
+     the status color: destructive red, success green. */
+  --danger-text: var(--op-black);
+  --success-text: var(--op-black);
+  --danger-solid: var(--op-red);
+  --success-solid: var(--op-green);
+
+  /* Focus per WCAG 2.4.13: 4px solid black ring, 2px offset (owner spec). */
+  --focus-ring: 4px solid var(--border-focus);
+  /* WCAG 2.5.8 minimum target size — density must not shrink hit areas. */
+  --target-min: 24px;
+
+  /* Neubrutalism structure tokens. */
+  --nb-border: 3px solid var(--op-black);
+  --nb-border-strong: 4px solid var(--op-black);
+  --nb-shadow: 6px 6px 0 var(--op-black);
+  --nb-shadow-sm: 4px 4px 0 var(--op-black);
+  --nb-radius: 0px;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+
+  /* Spacing scale (4px base) + type scale (dense-when-useful). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-md: 15px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+
+  /* Density tokens (charter: dense when useful — a switch, not a redesign). */
+  --row-height-comfortable: 34px;
+  --row-height-compact: 26px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Single neubrutalism look in both themes (see file header). */
+  --bg-canvas: var(--op-paper);
+  --bg-surface: #ffffff;
+  --bg-surface-raised: #ffffff;
+  --bg-surface-selected: var(--op-yellow);
+
+  --border-subtle: var(--op-black);
+  --border-interactive: var(--op-black);
+  --border-focus: var(--op-black);
+
+  --fg-default: var(--op-black);
+  --fg-muted: var(--op-ink-muted);
+  --fg-on-accent: #ffffff;
+
+  --accent-solid: var(--op-black);
+  --accent-solid-hover: #262626;
+  --accent-text: var(--op-black);
+  --accent-muted-bg: var(--op-yellow);
+
+  --danger-text: var(--op-black);
+  --success-text: var(--op-black);
+  --danger-solid: var(--op-red);
+  --success-solid: var(--op-green);
+
+  --focus-ring: 4px solid var(--border-focus);
+}
+
+/* Base styles — minimal reset + document defaults. */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--fg-default);
+  font-family: 'Space Grotesk', system-ui, 'Segoe UI', sans-serif;
+  font-size: var(--font-size-md);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings: Space Grotesk 700, tight leading, tracked-in (owner spec). */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* Inputs read as terminal-like monospace (owner spec). */
+input,
+select,
+textarea {
+  font-family: var(--font-mono);
+}
+
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  min-height: var(--target-min);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  color: var(--fg-default);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* Buttons: every control becomes a flat, bordered, hard-shadowed block.
+   Specific class rules below adjust fill, border weight and shadow. */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  color: var(--fg-default);
+  cursor: pointer;
+  box-shadow: var(--nb-shadow-sm);
+  /* Press-down is transition-based so prefers-reduced-motion kills it. */
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+button:hover:not(:disabled),
+.button:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--op-black);
+}
+
+button:active:not(:disabled),
+.button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--op-black);
+}
+
+/* Primary action: black fill, blue hard shadow (owner spec). Border is
+   declared HERE with the shadow — border and shadow always travel as a
+   pair (the shadow-without-a-box contract). */
+.np-primary,
+.button {
+  background: var(--accent-solid);
+  color: var(--fg-on-accent);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: 4px 4px 0 var(--op-blue);
+}
+
+.np-primary:hover:not(:disabled),
+.button:hover:not(:disabled) {
+  background: var(--accent-solid-hover);
+  box-shadow: 2px 2px 0 var(--op-blue);
+}
+
+.np-primary:active:not(:disabled),
+.button:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--op-blue);
+}
+
+/* Destructive (red) and success (green) fills, black text: AA holds on
+   both (6.6:1 / 7.6:1, computed in a11yContrast.test.ts). */
+.np-error-block button {
+  background: var(--danger-solid);
+}
+
+.queue-footer button[aria-pressed='true'] {
+  background: var(--success-solid);
+}
+
+/* Generic neubrutalism aliases (CSS-only, for views to adopt without
+   structural changes). */
+.card {
+  background: #ffffff;
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+  padding: var(--space-3);
+}
+
+.tag {
+  display: inline-block;
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: var(--op-yellow);
+  color: var(--fg-default);
+  font-weight: 700;
+  font-size: var(--font-size-xs);
+  padding: 0 var(--space-2);
+}
+
+.input {
+  font-family: var(--font-mono);
+  min-height: var(--target-min);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  color: var(--fg-default);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* WCAG 2.4.13 focus appearance, everywhere, without removing outlines. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* WCAG 2.3.3 / prefers-reduced-motion: kill non-essential motion
+   (including the press-down transitions above). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * App shell (Batch D) — desktop-first grid; compact-window adaptations.
+ * --------------------------------------------------------------------------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: 100vh;
+}
+
+.browser-mode-banner {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--fg-muted);
+}
+
+/* Sidebar navigation — paper field, bold black rail; the ACTIVE item is
+   the yellow neubrutalism block. */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-2);
+  border-right: var(--nb-border-strong);
+  background: var(--bg-canvas);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg-default);
+  padding: 0 var(--space-2) var(--space-3);
+}
+
+.brand-logo {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: var(--nb-radius);
+}
+
+/* Playback-degraded banner (audit item 1): a missing audio device is NOT
+   the database safe mode — the library stays fully usable. */
+.audio-unavailable-banner {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--nb-border);
+  border-left: 8px solid var(--op-orange);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  color: var(--fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Queue-drawer playlist picker (audit item 2). */
+.queue-playlist-picker {
+  display: grid;
+  gap: var(--space-1);
+  grid-column: 1 / -1;
+  padding: var(--space-2);
+  margin: 0 var(--space-2) var(--space-2);
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+}
+
+.queue-picker-row {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.queue-picker-row button,
+.queue-playlist-picker > button {
+  min-height: 28px;
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  color: var(--fg-default);
+  box-shadow: 2px 2px 0 var(--op-black);
+  cursor: pointer;
+}
+
+.queue-picker-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: var(--nb-border);
+  border-color: transparent;
+  border-radius: var(--nb-radius);
+  background: transparent;
+  color: var(--fg-default);
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.nav-item:hover {
+  background: var(--bg-surface-selected);
+}
+
+/* Colored active item: yellow block with the full black border + shadow. */
+.nav-item-active,
+.nav-item-active:hover {
+  background: var(--bg-surface-selected);
+  border-color: var(--op-black);
+  color: var(--fg-default);
+  font-weight: 700;
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.nav-glyph {
+  width: 20px;
+  text-align: center;
+}
+
+/* Main content column */
+.content {
+  min-width: 0; /* grid blowout guard: no horizontal overflow */
+  padding: var(--space-4) var(--space-6);
+  padding-bottom: 96px; /* clearance above the persistent mini-player */
+  overflow-y: auto;
+  background: var(--bg-canvas);
+}
+
+.backend-version {
+  margin-top: var(--space-6);
+  font-size: var(--font-size-xs);
+  color: var(--fg-muted);
+}
+
+/* Compact window: sidebar collapses to a glyph rail. */
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: 56px 1fr;
+  }
+  .brand-name,
+  .nav-label {
+    display: none;
+  }
+  .brand {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .nav-item {
+    justify-content: center;
+    padding: 0;
+  }
+  .content {
+    padding: var(--space-3) var(--space-3) 96px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Mini player (Batch B) — persistent bottom bar.
+ * --------------------------------------------------------------------------- */
+
+.mini-player {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 64px;
+  padding: 0 var(--space-4);
+  background: #ffffff;
+  border-top: var(--nb-border-strong);
+  z-index: 30;
+}
+
+.mini-expand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+  min-height: var(--target-min);
+  padding: var(--space-1);
+  border: var(--nb-border);
+  border-color: transparent;
+  border-radius: var(--nb-radius);
+  background: transparent;
+  color: var(--fg-default);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: none;
+}
+
+.mini-expand:hover {
+  background: var(--bg-surface-selected);
+  box-shadow: none;
+}
+
+.mini-expand img {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--nb-radius);
+  border: 2px solid var(--op-black);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.mini-art-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--nb-radius);
+  border: 2px solid var(--op-black);
+  background: var(--bg-surface-selected);
+  flex-shrink: 0;
+}
+
+.mini-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mini-title,
+.mini-artists {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* Clip from the end, never hide the beginning: the row squeezes the
+     meta column before the fixed-size controls, and without this the
+     title could overflow past the left edge (owner screenshot). */
+  min-width: 0;
+  max-width: 100%;
+  direction: ltr;
+  text-align: left;
+}
+
+.mini-title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.mini-artists {
+  font-size: var(--font-size-xs);
+  color: var(--fg-muted);
+}
+
+.mini-progress {
+  width: 160px;
+  height: 14px;
+  border-radius: var(--nb-radius);
+  border: 3px solid var(--op-black);
+  background: #ffffff;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background: var(--accent-solid);
+  transition: width 0.2s linear;
+}
+
+.mini-time {
+  font-size: var(--font-size-xs);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.mini-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+.mini-controls button,
+.mini-queue {
+  min-width: 36px;
+  min-height: 36px;
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  color: var(--fg-default);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--op-black);
+}
+
+.mini-play {
+  font-size: var(--font-size-lg) !important;
+}
+
+.mini-queue[aria-pressed='true'] {
+  background: var(--bg-surface-selected);
+}
+
+/* Compact window: drop the progress bar, keep transport reachable. */
+@media (max-width: 720px) {
+  .mini-progress,
+  .mini-time {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Now Playing (Batch A). NOTE: the stage backgrounds are INLINE
+ * linear-gradient(...) styles in NowPlayingPanel.tsx — CSS cannot replace
+ * them without a view edit (reported to the lead as a known remaining
+ * gradient). Everything layered ON the stage is restyled here.
+ * --------------------------------------------------------------------------- */
+
+.now-playing {
+  display: flex;
+  justify-content: center;
+  border-radius: var(--nb-radius);
+  border: var(--nb-border-strong);
+  min-height: calc(100vh - 160px);
+  color: #ffffff;
+  padding: var(--space-6);
+}
+
+.now-playing-loading {
+  align-items: center;
+  gap: var(--space-4);
+  background: #ffffff;
+  color: var(--fg-muted);
+}
+
+.now-playing-empty {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  background: #ffffff;
+  color: var(--fg-default);
+  text-align: center;
+}
+
+.now-stage {
+  display: grid;
+  grid-template-columns: minmax(220px, 340px) 1fr;
+  gap: var(--space-6);
+  align-items: center;
+  width: min(920px, 100%);
+}
+
+.now-art {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--nb-radius);
+  border: var(--nb-border-strong);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 8px 8px 0 var(--op-black);
+}
+
+.now-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.now-art-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.now-art-loading {
+  width: 220px;
+  border-radius: var(--nb-radius);
+}
+
+.now-art-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  background: var(--bg-surface-raised);
+}
+
+.now-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.now-album {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.now-title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.now-artists {
+  margin: 0;
+  font-size: var(--font-size-md);
+  opacity: 0.9;
+}
+
+.now-empty-hint {
+  margin: 0;
+  color: var(--fg-muted);
+}
+
+.audio-output-options {
+  max-width: 100%;
+}
+
+.audio-output-options select,
+.audio-output-options button {
+  max-width: 100%;
+  min-height: var(--target-min);
+}
+
+.np-primary {
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  background: var(--accent-solid);
+  color: var(--fg-on-accent);
+  cursor: pointer;
+}
+
+.np-primary:hover:not(:disabled) {
+  background: var(--accent-solid-hover);
+}
+
+/* Error text defaults to the theme token: it must stay readable on theme
+   SURFACES too (the queue drawer's action/picker errors render on the
+   raised drawer background — the hardcoded light pink was ~1.45:1 there
+   in the light theme). */
+.np-error,
+.np-error-block {
+  color: var(--danger-text);
+}
+
+/* Inside the Now Playing stage the background is a dark artwork gradient
+   in BOTH themes, so the error text stays light there. The empty state
+   re-enters the token below because its background is a theme surface
+   again (later rule wins the tie on specificity). */
+.now-playing .np-error,
+.now-playing .np-error-block {
+  color: #ffb4b9;
+}
+
+.np-error-block {
+  border: 2px solid rgba(255, 180, 185, 0.4);
+  border-radius: var(--nb-radius);
+  padding: var(--space-2) var(--space-3);
+}
+
+.now-playing-empty .np-error,
+.now-playing-empty .np-error-block {
+  color: var(--danger-text);
+  overflow-wrap: anywhere;
+}
+
+.now-playing-empty .np-error-block {
+  border-color: var(--op-black);
+}
+
+.np-error-block button {
+  min-height: var(--target-min);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  background: var(--danger-solid);
+  color: var(--fg-default);
+  cursor: pointer;
+}
+
+.np-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.np-time {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.np-seek,
+.np-volume-slider {
+  flex: 1;
+  accent-color: #ffffff;
+  min-height: var(--target-min);
+}
+
+.np-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.np-controls button {
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  color: var(--fg-default);
+  cursor: pointer;
+  min-height: 40px;
+  box-shadow: 3px 3px 0 var(--op-black);
+}
+
+.np-controls button:hover:not(:disabled) {
+  background: var(--bg-surface-selected);
+}
+
+.np-side {
+  min-width: 48px;
+  font-size: var(--font-size-md);
+}
+
+.np-state {
+  font-size: var(--font-size-xs);
+}
+
+.np-play {
+  min-width: 64px;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.np-volume {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Compact window: stack artwork above the meta column. */
+@media (max-width: 720px) {
+  .now-playing {
+    padding: var(--space-3);
+  }
+  .now-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .now-meta {
+    align-items: center;
+  }
+  .np-progress,
+  .np-volume {
+    width: 100%;
+  }
+  .np-controls {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Queue drawer (Batch C).
+ * --------------------------------------------------------------------------- */
+
+.queue-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 64px; /* sits above the mini-player */
+  width: min(360px, 90vw);
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-left: var(--nb-border-strong);
+  transform: translateX(calc(100% + 12px));
+  transition: transform 0.18s ease;
+  z-index: 40;
+  visibility: hidden;
+}
+
+.queue-drawer-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.queue-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--nb-border);
+}
+
+.queue-header h2 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.queue-count {
+  flex: 1;
+  font-size: var(--font-size-xs);
+  color: var(--fg-muted);
+}
+
+.queue-close {
+  min-width: 32px;
+  min-height: 32px;
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--op-black);
+}
+
+.queue-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+
+.queue-empty {
+  padding: var(--space-4);
+  color: var(--fg-muted);
+}
+
+.queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.queue-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--nb-radius);
+}
+
+.queue-row:hover {
+  background: var(--bg-surface-selected);
+}
+
+.queue-row-current {
+  background: var(--bg-surface-selected);
+  border: 2px solid var(--op-black);
+}
+
+/* Same 0.65 floor as .lib-row-missing: the drawer renders missing rows on
+   the raised surface and, when the missing row is also the current row, on
+   the selected surface — both need the lighter dim to stay at AA 4.5:1. */
+.queue-row-missing {
+  opacity: 0.65;
+}
+
+.queue-art {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--nb-radius);
+  border: 2px solid var(--op-black);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.queue-art-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface-selected);
+}
+
+.queue-row-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.queue-row-title {
+  font-size: var(--font-size-sm);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.queue-now-badge {
+  font-size: var(--font-size-xs);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.queue-row-artists {
+  font-size: var(--font-size-xs);
+  color: var(--fg-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.queue-row-duration {
+  font-size: var(--font-size-xs);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.queue-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.queue-row-actions button {
+  min-width: 26px;
+  min-height: 26px;
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--op-black);
+}
+
+.queue-row-actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.queue-badge {
+  font-size: var(--font-size-xs);
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: var(--op-paper);
+  color: var(--fg-default);
+  padding: 0 4px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.queue-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--nb-border);
+}
+
+.queue-footer button {
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--op-black);
+}
+
+/* ---------------------------------------------------------------------------
+ * Synchronized lyrics — line-level highlight only; word-level
+ * synchronization is never faked from line timestamps.
+ * --------------------------------------------------------------------------- */
+
+.lyrics-panel {
+  position: relative;
+  width: min(920px, 100%);
+  margin: var(--space-4) auto 0;
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow);
+}
+
+.lyrics-panel-quiet {
+  padding: var(--space-4);
+}
+
+.lyrics-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  scrollbar-width: thin;
+}
+
+.lyr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lyr-line {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 2px solid transparent;
+  border-radius: var(--nb-radius);
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: var(--font-size-md);
+  line-height: 1.6;
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  box-shadow: none;
+  /* Restrained active-line transition; reduced-motion users get none via
+     the global kill rule. */
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.lyr-line:hover {
+  background: var(--bg-surface-selected);
+  color: var(--fg-default);
+  border-color: var(--op-black);
+}
+
+.lyr-active {
+  color: var(--fg-default);
+  font-weight: 700;
+  background: var(--accent-muted-bg);
+  border-color: var(--op-black);
+}
+
+.lyr-instrumental {
+  color: var(--fg-muted);
+  font-style: italic;
+}
+
+.lyr-missing {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lyr-missing code {
+  font-size: var(--font-size-xs);
+}
+
+.lyr-skeleton {
+  height: 22px;
+  margin: var(--space-2) 0;
+  border-radius: var(--nb-radius);
+  border: 2px solid var(--op-black);
+  background: #e0e0e0;
+  animation: lyr-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes lyr-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.lyr-follow-btn {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  /* Independent translate property (not `transform`) so the shared
+     press-down transform can compose with the centering offset. */
+  translate: -50% 0;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: #ffffff;
+  color: var(--fg-default);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--op-black);
+}
+
+/* ---------------------------------------------------------------------------
+ * Library rows (audit 2026-11-25 items 2 + 7) — missing rows are visibly
+ * inert; the playlist picker sits under its row. The 0.65 opacity (not
+ * 0.55) is the minimum that keeps the dimmed title text at WCAG AA 4.5:1
+ * after blending against every surface in BOTH themes (computed in
+ * a11yContrast.test.ts); 0.55 measured 3.7–3.85:1 in light.
+ * --------------------------------------------------------------------------- */
+
+.lib-row-missing {
+  opacity: 0.65;
+}
+
+.lib-browse-controls,
+.lib-track-actions,
+.lib-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lib-bulk-bar {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--nb-radius);
+}
+
+.lib-confirm-text {
+  color: var(--fg-muted);
+}
+
+/* Request 6 (row tidy): the title cell must be allowed to shrink
+   (min-width: 0) and clip with an ellipsis; the global neubrutalist
+   button shadow reads as a stray bar under text cells, so the title
+   button drops it (and the hover transform that re-adds it). Left
+   padding aligns the title with the row gutter. */
+.lib-track-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline-start: var(--space-1);
+  transform: none !important;
+}
+
+.lib-row-select {
+  width: 1rem;
+  height: 1rem;
+}
+
+.lib-removed-path {
+  font-size: var(--font-size-sm);
+  color: var(--fg-muted);
+}
+
+.lib-browse-controls button,
+.lib-browse-controls select,
+.lib-browse-controls input:not([type='checkbox']),
+.lib-track-actions button,
+.lib-group-list button {
+  min-height: var(--target-min);
+}
+
+.lib-year-filter {
+  width: 5rem;
+}
+
+.lib-group-list {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.lib-group-list button span {
+  color: var(--fg-muted);
+  margin-inline-start: var(--space-2);
+}
+
+.lib-track-row {
+  display: grid;
+  grid-template-columns: auto 40px minmax(0, 1fr) auto auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding-block: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.lib-track-details {
+  margin-block: var(--space-2);
+  padding: var(--space-2);
+  background: #ffffff;
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  box-shadow: 3px 3px 0 var(--op-black);
+  overflow-wrap: anywhere;
+}
+
+.lib-track-details dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.lib-track-details dd {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .lib-track-row {
+    grid-template-columns: auto 40px minmax(0, 1fr) auto;
+  }
+
+  .lib-track-actions {
+    grid-column: 2 / -1;
+  }
+}
+
+.lib-row-missing .lib-missing-badge {
+  color: var(--fg-default);
+}
+
+/* License/type badges read as neubrutalism tags. */
+.lib-missing-badge {
+  font-size: var(--font-size-xs);
+  border: 2px solid var(--op-black);
+  border-radius: var(--nb-radius);
+  background: var(--danger-solid);
+  color: var(--fg-default);
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+.lib-playlist-picker {
+  margin-left: 48px; /* aligns under the row title, past the artwork */
+}
+
+/* ---------------------------------------------------------------------------
+ * Unified Library source badges — yellow tag, bold border.
+ * --------------------------------------------------------------------------- */
+
+.lib-badge-youtube {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  background: var(--accent-muted-bg);
+  color: var(--fg-default);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 3px 3px 0 var(--op-black);
+}
+
+.lib-link-title {
+  font-size: var(--font-size-md);
+  min-height: var(--target-min);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------------------------------------------------------------------------
+ * Discover results (Waveroost V2 slice B3). Every result row is a proper
+ * BOX: border + background + ONE hard shadow on the SAME corner with the
+ * SAME offset (the --nb-shadow-sm token). The action group is a single
+ * flex row so Listen/Download/playlist never stack misaligned; it only
+ * wraps below 600px. Rows reserve a shared min-height so the switch
+ * skeleton -> results does not jump the page.
+ * --------------------------------------------------------------------------- */
+
+.discover-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.discover-list-item {
+  display: grid;
+}
+
+.result-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 64px; /* matches .discover-skeleton-card: no load jump */
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-surface);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.result-row-info {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0; /* let the title clamp instead of blowing the row out */
+}
+
+.result-row-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* two lines max; full text is the tooltip */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.result-row-creator {
+  color: var(--fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+.result-row-tags {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.result-row-meta {
+  color: var(--fg-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-row-side {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: end;
+}
+
+/* ONE aligned action group: equal min-width/height on every button, a
+   single row above the 600px breakpoint (pinned by a11yLayout.test.ts). */
+.result-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+}
+
+.result-row-actions button {
+  min-width: 96px;
+  min-height: var(--target-min);
+  text-align: center;
+}
+
+.result-row-progress {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: end;
+}
+
+.result-row-menu {
+  position: relative;
+  display: inline-grid;
+}
+
+.result-row-menu-list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 160px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: var(--space-2);
+  background: var(--bg-surface);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.result-row-menu-empty {
+  color: var(--fg-muted);
+  font-size: var(--font-size-xs);
+  padding: var(--space-1);
+}
+
+.result-row-playlist-status {
+  font-size: var(--font-size-xs);
+}
+
+/* Per-card error block: same box discipline as the row itself. */
+.result-row-error {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--bg-surface);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+}
+
+/* Skeletons: full boxes (border + background + the shared small shadow)
+   at the same height as a result row, so loading and results occupy the
+   same vertical space. */
+.discover-skeleton-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.discover-skeleton-card {
+  height: 64px;
+  background: var(--bg-surface);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow-sm);
+  /* Quiet pulse so a loading card reads as "working", never as a blank
+     white box: same surface/border as a real card, only the opacity
+     breathes. prefers-reduced-motion kills animations globally. */
+  animation: discover-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes discover-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.discover-pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Below 600px the row stacks and the action group is allowed to wrap. */
+@media (max-width: 600px) {
+  .result-row {
+    grid-template-columns: 1fr;
+  }
+  .result-row-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Up-next rows (video panel): the panel's inline borderless buttons still
+   inherit the global button shadow — a shadow bar without a box. The row
+   gets the full box here; the button itself goes flat (stylesheet wins
+   for box-shadow because the inline styles never declare one). */
+[data-testid='up-next'] li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-surface);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+[data-testid='up-next'] button {
+  box-shadow: none;
+}
+
+/* The panel's inline paddingLeft uses an undefined var (invalid → no
+   indent); this restores the ordered-list offset. */
+[data-testid='up-next'] ol {
+  padding-left: var(--space-6);
+}
+
+/* ---- Video panel (YouTube's official embedded player) ----
+ * The player frame always fills its host, so it is never smaller than the
+ * host's 16:9 box with a 200px floor. Sized from the stylesheet on purpose:
+ * the size must not depend on an inline style surviving the strict
+ * production CSP.
+ *
+ * VIDEO GUARD: the neubrutalism decoration on the host is outline +
+ * zero-blur box-shadow ONLY — both paint OUTSIDE the border box, so the
+ * video/iframe content box and the dock inner size (>= 200x200) are
+ * untouched. NO transform, NO filter, NO animation on this host. */
+.video-frame-host {
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  min-width: 356px;
+  background: #000;
+  outline: 4px solid var(--op-black);
+  outline-offset: 0;
+  box-shadow: 6px 6px 0 var(--op-black);
+}
+
+.video-frame-host iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Compact window: release the 16:9 floor. At 400 CSS px wide (the 200%-
+   zoom-equivalent of an 800x600 window) the content column is only
+   320px — the base min-width 356px (and min-height 200px, which drags
+   the width back via aspect-ratio) would force a horizontal scrollbar.
+   The 200x200 compliance floor guards the DOCKED mini player
+   (videoDockHelpers), not this in-flow host. */
+@media (max-width: 720px) {
+  .video-frame-host {
+    min-width: 0;
+    min-height: 0;
+  }
+}

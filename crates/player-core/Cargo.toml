@@ -1,0 +1,19 @@
+[package]
+name = "op-player-core"
+version = "0.1.0"
+edition = "2021"
+# PROVISIONAL license — see src-tauri/Cargo.toml note.
+license = "Apache-2.0 OR MIT"
+
+[dependencies]
+# Pure crate: the player state machine owns playback-truth transitions and
+# must stay IO-free so it is unit/property-testable anywhere (V1 plan §4).
+# serde derive for the durable queue record only (QueuePersist) — the same
+# already-approved serde 1.x the whole workspace uses; no new crate, no
+# lockfile addition.
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+# JSON round-trip coverage for the durable queue record (tests only) — the
+# same already-approved serde_json 1.x the shell uses; no new crate.
+serde_json = "1"

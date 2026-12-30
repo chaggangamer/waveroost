@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "identifier": "fixture-netlabel",
+    "title": "Fixture album",
+    "creator": "Fixture artist",
+    "collection": ["netlabels", "audio"],
+    "mediatype": "audio",
+    "licenseurl": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "files": [
+    {"name": "cover.jpg", "source": "original", "size": "128"},
+    {"name": "Fixture tone.wav", "source": "original", "size": "3", "sha1": "a9993e364706816aba3e25717850c26c9cd0d89d"},
+    {"name": "Other tone.mp3", "source": "derivative", "size": "60"}
+  ]
+}

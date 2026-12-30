@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Main window baseline: core permissions only. SECURITY.md §2 capability policy — no fs/shell/http plugins and NO opener permission for the webview: URL opening happens in Rust commands (link_open_external) behind a Rust-side allowlist, so the webview never drives the opener. No remote entries, no generic event channel for app data.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

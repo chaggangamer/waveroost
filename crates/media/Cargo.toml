@@ -1,0 +1,36 @@
+[package]
+name = "op-media"
+version = "0.1.0"
+edition = "2021"
+# PROVISIONAL license — see src-tauri/Cargo.toml note.
+license = "Apache-2.0 OR MIT"
+
+[dependencies]
+op-player-core = { path = "../player-core" }
+# Owner-approved 2026-11-07 (Phase 7 GO): workspace-internal edge, solely to
+# reuse op-library's bounded ID3v2 guard (32 MiB leading-tag ceiling) in the
+# playback/probe path. No new external crate; op-library does not depend on
+# op-media, so no cycle.
+op-library = { path = "../library" }
+
+# Owner-approved 2026-11-01 (DECISIONS.md #13): ADR-001 audio stack.
+# symphonia 0.6.1 = current maintained line (Context7-verified API); its
+# codec features are exactly the six V1 formats via the codec features
+# below. NOTE: Symphonia ships NO Opus decoder in any version (0.5.4/0.6.1
+# index-verified) — the Opus gate result is recorded in
+# tests/format_matrix.rs and the Phase 2 checkpoint.
+symphonia = { version = "0.6.1", features = [
+    "aac",
+    "flac",
+    "isomp4",
+    "mp3",
+    "ogg",
+    "pcm",
+    "vorbis",
+] }
+rodio = "0.23.0"
+serde = { version = "1", features = ["derive"] }
+# Owner-approved reuse (Discover V2 streaming): the same pinned spec as
+# src-tauri's client — identical version and features, so the lockfile
+# graph is unchanged. Powers the progressive HTTP range reader.
+reqwest = { version = "=0.13.5", default-features = false, features = ["blocking", "native-tls-no-alpn"] }

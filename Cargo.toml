@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = ["src-tauri", "crates/db", "crates/player-core", "crates/media", "crates/library"]
+# op-library is the V1 plan §15 library crate (scan/ingest/query).
+# Note: member crates declare version/edition inline (no
+# [workspace.package] inheritance — the fields were unused; cargo 1.100
+# flags them).
+
+[profile.release]
+# thin LTO: fat LTO + codegen-units=1 overflows the MSVC PDB limit on this
+# dependency tree (LNK1140); thin gives near-identical binaries that link.
+lto = "thin"
+strip = "symbols"

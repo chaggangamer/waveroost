@@ -1,0 +1,31 @@
+/*
+ * Waveroost design tokens — Tier 1: primitives (
+ * Neubrutalism restyle).
+ *
+ * The previous 12-step ramp discipline is replaced by the owner's
+ * neubrutalism spec: a small set of flat, playful fills with hard black
+ * borders and offset shadows. Every fill pairs with BLACK text (white
+ * text is used only on black fills); all pairings are computed to WCAG
+ * AA in a11yTokens.test.ts / a11yContrast.test.ts.
+ *
+ * Hand-authored values (own identity, charter §28). No gradients.
+ *
+ * Components NEVER reference tier-1 variables directly — only tier-2
+ * semantic tokens (base.css) may map them.
+ */
+
+:root {
+  /* Neubrutalism palette (owner spec, exact hexes). */
+  --op-yellow: #ffeb3b;
+  --op-red: #ff5252;
+  --op-blue: #2196f3;
+  --op-black: #000000;
+  --op-green: #4caf50;
+  --op-orange: #ff9800;
+  --op-paper: #fffbeb;
+
+  /* Muted text: near-black instead of a gray ramp. Still AA ≥ 4.5:1 on
+     paper, white and the yellow selected surface (computed in the
+     a11y tests). */
+  --op-ink-muted: #333333;
+}

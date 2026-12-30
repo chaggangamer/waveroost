@@ -1,0 +1,36 @@
+{
+  "headers": {
+    "status": "success",
+    "code": 0,
+    "results_count": 2,
+    "query": "ambient"
+  },
+  "results": [
+    {
+      "id": "163579",
+      "name": "Fixture Morning Loop",
+      "duration": "231",
+      "artist_id": "17",
+      "artist_name": "Fixture Artist",
+      "album_id": "19964",
+      "album_name": "Fixture Album",
+      "license_ccurl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+      "audiodownload": "https://prod-1.storage.jamendo.com/?trackid=163579&format=mp32",
+      "audiodownload_allowed": true,
+      "shareurl": "https://www.jamendo.com/track/163579"
+    },
+    {
+      "id": "200291",
+      "name": "Fixture Opted-Out Track",
+      "duration": "185",
+      "artist_id": "42",
+      "artist_name": "Fixture Artist Two",
+      "album_id": "22011",
+      "album_name": "Fixture Album Two",
+      "license_ccurl": "https://creativecommons.org/licenses/by/4.0/",
+      "audiodownload": "",
+      "audiodownload_allowed": false,
+      "shareurl": "https://www.jamendo.com/track/200291"
+    }
+  ]
+}

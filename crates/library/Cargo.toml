@@ -1,0 +1,37 @@
+[package]
+name = "op-library"
+version = "0.1.0"
+edition = "2021"
+# PROVISIONAL license — see src-tauri/Cargo.toml note.
+license = "Apache-2.0 OR MIT"
+
+[dependencies]
+# Already-approved/present dependencies only (Phase 3 installation rule):
+# symphonia carries the ADR-001 owner approval (DECISIONS.md #13); rusqlite
+# the SECURITY.md §1.4 TCB exception. Metadata parsing stays behind a
+# `TagSource` seam so the reviewed lofty upgrade can land without touching
+# persistence (V1 plan §9/§10).
+rusqlite = { version = "0.41", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+symphonia = { version = "0.6.1", features = [
+    "aac",
+    "flac",
+    "isomp4",
+    "mp3",
+    "ogg",
+    "pcm",
+    "vorbis",
+] }
+
+# Owner-approved 2026-11-04 (Phase 5 conditional GO), individually:
+# - image 0.25: JPEG/PNG artwork decoding + bounded thumbnails ONLY
+#   (default-features off disables rayon + every other codec).
+# - sha2 0.10: SHA-256 content-addressed cache key (not used as a
+#   security primitive).
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+sha2 = "0.10"
+
+[dev-dependencies]
+# Tests only (migrations for the in-memory fixtures) — the lib target
+# never links op-db (cargo 1.100 unused-dependency warning, fixed here).
+op-db = { path = "../db" }

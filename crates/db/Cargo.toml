@@ -1,0 +1,11 @@
+[package]
+name = "op-db"
+version = "0.1.0"
+edition = "2021"
+# PROVISIONAL license — see src-tauri/Cargo.toml note.
+license = "Apache-2.0 OR MIT"
+
+[dependencies]
+# `bundled` compiles the pinned C SQLite from source — the SECURITY.md §1.4
+# trusted-computing-base exception; the version follows this crate pin.
+rusqlite = { version = "0.41", features = ["bundled"] }

@@ -1,0 +1,59 @@
+# cargo-deny policy — SECURITY.md §4 (transitive dependency gate).
+# Run: cargo deny check (CI: every PR once cargo-deny is installed).
+
+[graph]
+all-features = false
+
+[licenses]
+version = 2
+# Allow-list mirrors docs/research/notes/2026-10-30__license-verification.md
+# plus the standard permissive set expected in a Tauri dependency tree.
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "MPL-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+  "Unlicense",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0",
+  "OpenSSL",
+  "BSL-1.0",
+]
+confidence-threshold = 0.93
+
+[bans]
+multiple-versions = "warn"
+# 'deny' also fires on workspace PATH deps (they look like wildcard specs
+# to cargo-deny); at warn the registry-wildcard signal stays visible
+# without breaking the workspace. Revisit if a registry `*` spec appears.
+wildcards = "warn"
+
+[advisories]
+version = 2
+# RustSec advisory gate: vulnerabilities always fail; yanked crates denied.
+yanked = "deny"
+ignore = [
+  # RUSTSEC-2024-0370: proc-macro-error is unmaintained — transitive via the
+  # Tauri tree, not directly adopted by us; no fix available upstream yet.
+  # Re-check whenever Cargo.lock changes around it.
+  { id = "RUSTSEC-2024-0370", reason = "proc-macro-error unmaintained, transitive via tauri tree" },
+  # 2026-12-14: tauri-plugin-opener (the replacement for the raw explorer
+  # spawn in link_open_external) pulls the zbus Linux D-Bus stack; the
+  # three crates are flagged unmaintained (no vulnerability). Linux-only
+  # runtime path; re-check when the opener plugin updates.
+  { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained, transitive via tauri-plugin-opener (Linux)" },
+  { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained, transitive via tauri-plugin-opener (Linux)" },
+  { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained, transitive via tauri-plugin-opener (Linux)" },
+  { id = "RUSTSEC-2026-0724", reason = "zbus D-Bus DoS needs zbus 6.9+ (breaking); zbus only compiles on Linux via tauri-plugin-opener, and no Linux build ships" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

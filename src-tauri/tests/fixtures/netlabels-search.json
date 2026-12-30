@@ -1,0 +1,10 @@
+{
+  "response": {
+    "numFound": 3,
+    "docs": [
+      {"identifier": "fixture-netlabel", "title": "Fixture album", "creator": ["Fixture artist"], "collection": ["netlabels"], "mediatype": "audio", "licenseurl": "http://creativecommons.org/licenses/by/3.0/"},
+      {"identifier": "fixture-no-license", "title": "Fixture missing a license", "creator": "Fixture artist", "collection": ["netlabels"], "mediatype": "audio"},
+      {"identifier": "fixture-ambiguous", "title": "Fixture conflicting licenses", "creator": "Fixture artist", "collection": ["netlabels"], "mediatype": "audio", "licenseurl": ["https://creativecommons.org/licenses/by/4.0/", "https://creativecommons.org/licenses/by-nc/4.0/"]}
+    ]
+  }
+}
